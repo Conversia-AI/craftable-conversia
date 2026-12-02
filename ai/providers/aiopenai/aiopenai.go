@@ -126,6 +126,11 @@ func (p *OpenAIProvider) Chat(ctx context.Context, messages []llm.Message, opts 
 		params.ReasoningEffort = convertToOpenAIReasoningEffort(options.ReasoningEffort)
 	}
 
+	// Verbosidad (gpt-5*/gpt-6*): top-level en chat/completions.
+	if verbosity, ok := normalizeVerbosity(options.Verbosity); ok {
+		params.Verbosity = openai.ChatCompletionNewParamsVerbosity(verbosity)
+	}
+
 	// Convert tools
 	if len(options.Tools) > 0 || len(options.Functions) > 0 {
 		tools := convertToOpenAITools(options.Tools, options.Functions)
@@ -203,6 +208,11 @@ func (p *OpenAIProvider) ChatStream(ctx context.Context, messages []llm.Message,
 	// Set reasoning effort for reasoning models
 	if options.ReasoningEffort != "" {
 		params.ReasoningEffort = convertToOpenAIReasoningEffort(options.ReasoningEffort)
+	}
+
+	// Verbosidad (gpt-5*/gpt-6*): top-level en chat/completions.
+	if verbosity, ok := normalizeVerbosity(options.Verbosity); ok {
+		params.Verbosity = openai.ChatCompletionNewParamsVerbosity(verbosity)
 	}
 
 	if options.PromptCacheKey != "" {
