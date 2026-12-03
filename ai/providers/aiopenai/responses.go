@@ -185,6 +185,12 @@ func (p *OpenAIResponsesProvider) buildResponsesParams(messages []llm.Message, o
 		}
 	}
 
+	// text.verbosity va en el mismo objeto text que el format: se agrega sin
+	// pisar el format de arriba.
+	if verbosity, ok := normalizeVerbosity(options.Verbosity); ok {
+		params.Text.Verbosity = responses.ResponseTextConfigVerbosity(verbosity)
+	}
+
 	var reqOpts []option.RequestOption
 	for k, v := range options.Headers {
 		reqOpts = append(reqOpts, option.WithHeader(k, v))
@@ -221,6 +227,18 @@ func isReasoningModelFamily(model string) bool {
 		}
 	}
 	return false
+}
+
+// normalizeVerbosity devuelve la verbosidad a enviar (low/medium/high). Un
+// valor vacío o desconocido no se envía: la API usa el default del modelo.
+// La usan los dos transportes (Responses y chat/completions).
+func normalizeVerbosity(verbosity string) (string, bool) {
+	switch v := strings.ToLower(strings.TrimSpace(verbosity)); v {
+	case "low", "medium", "high":
+		return v, true
+	default:
+		return "", false
+	}
 }
 
 // normalizeResponsesEffort devuelve el effort a enviar. A diferencia del

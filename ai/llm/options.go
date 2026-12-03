@@ -23,6 +23,11 @@ type ChatOptions struct {
 
 	ReasoningEffort string // Reasoning effort level: "low", "medium", "high"
 
+	// Verbosity controla el largo de la respuesta en los modelos que lo
+	// aceptan (OpenAI gpt-5*/gpt-6*): "low", "medium" o "high". Vacío o
+	// desconocido = no se envía (default del modelo).
+	Verbosity string
+
 	PromptCacheKey string // Clave de cache de prompts del proveedor; solo se envía si no está vacía
 
 }
@@ -150,6 +155,15 @@ func WithUser(user string) Option {
 func WithReasoningEffort(effort string) Option {
 	return func(o *ChatOptions) {
 		o.ReasoningEffort = effort
+	}
+}
+
+// WithVerbosity fija la verbosidad de la respuesta ("low", "medium", "high").
+// OpenAI la recibe como text.verbosity (Responses) o verbosity (chat). Un
+// valor vacío o desconocido no se envía.
+func WithVerbosity(verbosity string) Option {
+	return func(o *ChatOptions) {
+		o.Verbosity = verbosity
 	}
 }
 
